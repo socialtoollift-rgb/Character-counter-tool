@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Character Counter Tool | Real-Time Text Analysis</title>
+    <style>
+        /* CSS Variables for Theming */
+        :root {
+            /* Light Theme */
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --primary-color: #4a6cf7;
+            --secondary-color: #6c757d;
+            --accent-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --border-color: #dee2e6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --hover-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s ease;
+        }
+
+        /* Dark Theme Variables */
+        .dark-mode {
+            --bg-color: #121826;
+            --card-bg: #1e293b;
+            --text-color: #e2e8f0;
+            --primary-color: #60a5fa;
+            --secondary-color: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: var(--transition);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .subtitle {
+            color: var(--secondary-color);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            body {
+                padding: 15px;
+            }
+        }
+
+        /* Main Layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Textarea Section */
+        .textarea-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .textarea-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .button.secondary {
+            background-color: var(--secondary-color);
+        }
+
+        .button.danger {
+            background-color: var(--danger-color);
+        }
+
+        textarea {
+            width: 100%;
+            height: 300px;
+            padding: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            transition: var(--transition);
+            min-height: 200px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+
+        .theme-toggle {
+            width: 50px;
+            height: 26px;
+            background-color: var(--secondary-color);
+            border-radius: 13px;
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: var(--transition);
+        }
+
+        .dark-mode .theme-toggle::after {
+            transform: translateX(24px);
+            background-color: var(--primary-color);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 576px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        /* Platform Limits */
+        .platform-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .platform-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .platform-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .platform-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .platform-limit {
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+        }
+
+        .progress-container {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .remaining {
+            font-weight: 600;
+        }
+
+        .remaining.safe {
+            color: var(--accent-color);
+        }
+
+        .remaining.warning {
+            color: var(--warning-color);
+        }
+
+        .remaining.danger {
+            color: var(--danger-color);
+        }
+
+        /* Metrics Section */
+        .metrics-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .metric-label {
+            font-size: 1rem;
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        .metric-note {
+            font-size: 0.85rem;
+            color: var(--secondary-color);
+            margin-top: 8px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            border-top: 1px solid var(--border-color);
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Character Counter Tool</h1>
+            <p class="subtitle">Real-time text analysis with platform limits, reading time, and typing speed</p>
+        </header>
+
+        <div class="main-content">
+            <div class="textarea-section">
+                <div class="textarea-header">
+                    <h2 class="section-title">Text Input</h2>
+                    <div class="action-buttons">
+                        <button class="button" id="copyBtn">Copy Text</button>
+                        <button class="button danger" id="clearBtn">Clear</button>
+                    </div>
+                </div>
+                <textarea id="textInput" placeholder="Type or paste your text here..."></textarea>
+               
+                <div class="theme-toggle-container">
+                    <div class="toggle-container">
+                        <span>Dark Mode</span>
+                        <div class="theme-toggle" id="themeToggle"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-section">
+                <h2 class="section-title">Text Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="charWithSpaces">0</div>
+                        <div class="stat-label">Characters (with spaces)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="charWithoutSpaces">0</div>
+                        <div class="stat-label">Characters (without spaces)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="wordCount">0</div>
+                        <div class="stat-label">Words</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="lineCount">0</div>
+                        <div class="stat-label">Lines</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="paragraphCount">0</div>
+                        <div class="stat-label">Paragraphs</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="sentenceCount">0</div>
+                        <div class="stat-label">Sentences</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="platform-section">
+            <h2 class="section-title">Platform Character Limits</h2>
+            <div class="platform-grid">
+                <div class="platform-card">
+                    <div class="platform-header">
+                        <div class="platform-name">Twitter / X</div>
+                        <div class="platform-limit">Limit: 280</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="twitterProgress" style="width: 0%; background-color: #1da1f2;"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span id="twitterUsed">0 used</span>
+                        <span class="remaining safe" id="twitterRemaining">280 remaining</span>
+                    </div>
+                </div>
+               
+                <div class="platform-card">
+                    <div class="platform-header">
+                        <div class="platform-name">Instagram Caption</div>
+                        <div class="platform-limit">Limit: 2,200</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="instagramProgress" style="width: 0%; background-color: #e4405f;"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span id="instagramUsed">0 used</span>
+                        <span class="remaining safe" id="instagramRemaining">2,200 remaining</span>
+                    </div>
+                </div>
+               
+                <div class="platform-card">
+                    <div class="platform-header">
+                        <div class="platform-name">YouTube Description</div>
+                        <div class="platform-limit">Limit: 5,000</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="youtubeProgress" style="width: 0%; background-color: #ff0000;"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span id="youtubeUsed">0 used</span>
+                        <span class="remaining safe" id="youtubeRemaining">5,000 remaining</span>
+                    </div>
+                </div>
+               
+                <div class="platform-card">
+                    <div class="platform-header">
+                        <div class="platform-name">Meta Description SEO</div>
+                        <div class="platform-limit">Limit: 160</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="metaProgress" style="width: 0%; background-color: #1877f2;"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span id="metaUsed">0 used</span>
+                        <span class="remaining safe" id="metaRemaining">160 remaining</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="metrics-section">
+            <div class="metric-card">
+                <div class="metric-value" id="readingTime">0 min</div>
+                <div class="metric-label">Reading Time</div>
+                <div class="metric-note">Based on 200 words per minute</div>
+            </div>
+           
+            <div class="metric-card">
+                <div class="metric-value" id="typingSpeed">0 CPM</div>
+                <div class="metric-label">Typing Speed</div>
+                <div class="metric-note">Characters per minute (live)</div>
+            </div>
+           
+            <div class="metric-card">
+                <div class="metric-value" id="longestWord">0</div>
+                <div class="metric-label">Longest Word Length</div>
+                <div class="metric-note">Characters in the longest word</div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Character Counter Tool v1.0 | Real-time text analysis | No data is stored or transmitted</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // DOM Elements
+            const textInput = document.getElementById('textInput');
+            const charWithSpacesEl = document.getElementById('charWithSpaces');
+            const charWithoutSpacesEl = document.getElementById('charWithoutSpaces');
+            const wordCountEl = document.getElementById('wordCount');
+            const lineCountEl = document.getElementById('lineCount');
+            const paragraphCountEl = document.getElementById('paragraphCount');
+            const sentenceCountEl = document.getElementById('sentenceCount');
+           
+            // Platform elements
+            const platformElements = {
+                twitter: {
+                    progress: document.getElementById('twitterProgress'),
+                    used: document.getElementById('twitterUsed'),
+                    remaining: document.getElementById('twitterRemaining'),
+                    limit: 280
+                },
+                instagram: {
+                    progress: document.getElementById('instagramProgress'),
+                    used: document.getElementById('instagramUsed'),
+                    remaining: document.getElementById('instagramRemaining'),
+                    limit: 2200
+                },
+                youtube: {
+                    progress: document.getElementById('youtubeProgress'),
+                    used: document.getElementById('youtubeUsed'),
+                    remaining: document.getElementById('youtubeRemaining'),
+                    limit: 5000
+                },
+                meta: {
+                    progress: document.getElementById('metaProgress'),
+                    used: document.getElementById('metaUsed'),
+                    remaining: document.getElementById('metaRemaining'),
+                    limit: 160
+                }
+            };
+           
+            // Additional metrics
+            const readingTimeEl = document.getElementById('readingTime');
+            const typingSpeedEl = document.getElementById('typingSpeed');
+            const longestWordEl = document.getElementById('longestWord');
+           
+            // Buttons and toggle
+            const copyBtn = document.getElementById('copyBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const themeToggle = document.getElementById('themeToggle');
+           
+            // Typing speed variables
+            let typingStartTime = null;
+            let initialCharCount = 0;
+            let lastCharCount = 0;
+            let typingTimer = null;
+           
+            // Initialize application
+            function init() {
+                loadPreferences();
+                setupEventListeners();
+                updateAllStats();
+            }
+           
+            // Load user preferences
+            function loadPreferences() {
+                const darkMode = localStorage.getItem('characterCounterDarkMode') === 'true';
+                if (darkMode) {
+                    document.body.classList.add('dark-mode');
+                }
+            }
+           
+            // Setup event listeners
+            function setupEventListeners() {
+                textInput.addEventListener('input', updateAllStats);
+                copyBtn.addEventListener('click', copyText);
+                clearBtn.addEventListener('click', clearText);
+                themeToggle.addEventListener('click', toggleDarkMode);
+               
+                // Typing speed tracking
+                textInput.addEventListener('keydown', startTypingTimer);
+            }
+           
+            // Update all statistics
+            function updateAllStats() {
+                const text = textInput.value;
+               
+                // Basic text statistics
+                const charWithSpaces = text.length;
+                const charWithoutSpaces = text.replace(/\s/g, '').len
